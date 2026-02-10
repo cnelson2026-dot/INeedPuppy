@@ -1,0 +1,209 @@
+ ```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Get Me a Puppy? 🐶</title>
+    <style>
+        body {
+            background-color: #87CEEB; /* More blue light blue */
+            font-family: 'Brush Script MT', cursive; /* Light cursive font */
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        h1 {
+            font-size: 3em;
+            margin-top: 50px;
+        }
+        .button {
+            font-family: Arial, sans-serif; /* Solid font for buttons */
+            font-size: 1.5em;
+            padding: 10px 20px;
+            margin: 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #yesButton {
+            background-color: #4CAF50; /* Green */
+            color: white;
+        }
+        #noButton {
+            background-color: #f44336; /* Red */
+            color: white;
+            position: relative;
+        }
+        #questionPage {
+            display: block;
+            position: relative;
+        }
+        #celebrationPage {
+            display: none;
+        }
+        .dogImages {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        .dogImage {
+            max-width: 200px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .smiley {
+            position: absolute;
+            font-size: 2em;
+            pointer-events: none;
+            animation: float 3s ease-in-out infinite;
+            z-index: 1;
+        }
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="questionPage">
+        <h1>Will you get me a puppy in the next month? 🐶</h1>
+        <div class="dogImages">
+            <img class="dogImage" src="https://images.squarespace-cdn.com/content/v1/5f57a5db19270a2fe560d10c/1684895615126-B9PJ9QZ6S45D7WEPYZQI/213_Brigitta.Bernese.Mountain.Dog.Stokeshire.jpg" alt="Cute puppy 1">
+            <img class="dogImage" src="https://www.bernalierpups.com/wp-content/uploads/2023/07/butterfly-female-7682-1.jpg" alt="Cute puppy 2">
+            <img class="dogImage" src="https://www.dogster.com/wp-content/uploads/2023/06/cavalier-king-charles-spaniel-bernese-mountain-dog-mix-FPWing-Shutterstock.jpg" alt="Cute puppy 3">
+        </div>
+        <button id="yesButton" class="button">Yes!</button>
+        <button id="noButton" class="button">No</button>
+    </div>
+
+    <div id="celebrationPage">
+        <h1>Yay!! We are getting a dog! 🎉</h1>
+        <div class="dogImages">
+            <img class="dogImage" src="https://www.bernalierpups.com/wp-content/uploads/2024/10/happy-bernalier-pup.png" alt="Cute puppy 4">
+            <img class="dogImage" src="https://images.squarespace-cdn.com/content/v1/5df79829be62a738127560aa/fef9ea45-5efd-4a7a-a4cf-bce4307938f7/DSC00939.jpg" alt="Cute puppy 5">
+            <img class="dogImage" src="https://images.squarespace-cdn.com/content/v1/5f57a5db19270a2fe560d10c/1684895615126-B9PJ9QZ6S45D7WEPYZQI/213_Brigitta.Bernese.Mountain.Dog.Stokeshire.jpg" alt="Cute puppy 1">
+            <img class="dogImage" src="https://www.bernalierpups.com/wp-content/uploads/2023/07/butterfly-female-7682-1.jpg" alt="Cute puppy 2">
+        </div>
+    </div>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+        // Create floating smileys on question page
+        function createSmileys(num) {
+            const questionPage = document.getElementById('questionPage');
+            for (let i = 0; i < num; i++) {
+                const smiley = document.createElement('span');
+                smiley.textContent = '😊';
+                smiley.className = 'smiley';
+                smiley.style.left = `${Math.random() * 100}%`;
+                smiley.style.top = `${Math.random() * 100}%`;
+                questionPage.appendChild(smiley);
+            }
+        }
+        createSmileys(15);
+
+        // No button runs away
+        const noButton = document.getElementById('noButton');
+        noButton.addEventListener('mouseover', () => {
+            const maxX = window.innerWidth - noButton.offsetWidth;
+            const maxY = window.innerHeight - noButton.offsetHeight;
+            noButton.style.position = 'absolute';
+            noButton.style.left = `${Math.random() * maxX}px`;
+            noButton.style.top = `${Math.random() * maxY}px`;
+        });
+
+        // Yes button functionality
+        const yesButton = document.getElementById('yesButton');
+        yesButton.addEventListener('click', () => {
+            document.getElementById('questionPage').style.display = 'none';
+            document.getElementById('celebrationPage').style.display = 'block';
+            startConfetti();
+        });
+
+        // Confetti functionality
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f'];
+
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: 0,
+                size: Math.random() * 5 + 5,
+                speed: Math.random() * 3 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                rotSpeed: Math.random() * 10 - 5
+            };
+        }
+
+        function updateParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.y += p.speed;
+                p.rotation += p.rotSpeed;
+
+                if (p.y > canvas.height) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+            }
+        }
+
+        function animate() {
+            updateParticles();
+            drawParticles();
+            requestAnimationFrame(animate);
+        }
+
+        function startConfetti() {
+            setInterval(() => {
+                for (let i = 0; i < 5; i++) {
+                    particles.push(createParticle());
+                }
+            }, 100);
+            animate();
+        }
+    </script>
+
+</body>
+</html>
+```
